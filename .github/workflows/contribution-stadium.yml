@@ -1,38 +1,38 @@
-name: Contribution orbit
+name: Contribution stadium
 
 on:
   schedule:
     - cron: "37 19 * * *" # every day at 01:07 in India
   workflow_dispatch:
-  push: # redraw straight away when the drawing or this file changes, which includes merging it
+  push: # rebuild straight away when the model or this file changes, which includes merging it
     paths:
-      - .github/scripts/contribution_orbit.py
-      - .github/workflows/contribution-orbit.yml
+      - .github/stadium/**
+      - .github/workflows/contribution-stadium.yml
 
 permissions:
   contents: write
 
-concurrency: contribution-orbit-${{ github.ref }}
+concurrency: contribution-stadium-${{ github.ref }}
 
 jobs:
-  draw:
+  photograph:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
 
-      - name: Count open-source contributions and draw the ring
+      - name: Count open-source contributions and photograph the stadium
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 .github/scripts/contribution_orbit.py "$GITHUB_REPOSITORY_OWNER" contribution-orbit.svg
+        run: python3 .github/stadium/contribution_stadium.py "$GITHUB_REPOSITORY_OWNER"
 
       # Committed as the bot, so the daily refresh never counts as one of your contributions
       - name: Save it if it changed
         run: |
-          git add contribution-orbit.svg
+          git add README.md contribution-stadium.webp contribution-stadium-phone.webp
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Refresh contribution orbit"
+          git commit -m "Refresh contribution stadium"
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push
