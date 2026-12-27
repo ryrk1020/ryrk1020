@@ -1,0 +1,29 @@
+name: Contribution orbit
+
+on:
+  schedule:
+    - cron: "37 19 * * *" # every day at 01:07 in India
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Draw the ring from the live calendar
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 .github/scripts/contribution_orbit.py "$GITHUB_REPOSITORY_OWNER" contribution-orbit.svg
+
+      # Committed as the bot, so the daily refresh never counts as one of your contributions
+      - name: Save it if it changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add contribution-orbit.svg
+          git diff --cached --quiet || git commit -m "Refresh contribution orbit"
+          git push
