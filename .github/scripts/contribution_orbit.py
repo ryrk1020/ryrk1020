@@ -24,8 +24,10 @@ import sys
 import urllib.request
 from collections import Counter
 from math import cos, hypot, pi, radians, sin, sqrt
+from zoneinfo import ZoneInfo
 
 DAY = dt.timedelta(days=1)
+HOME = ZoneInfo("Asia/Kolkata")  # GitHub's API reports UTC, but the profile files work under the local day
 
 # The OSI-approved licences among those GitHub can identify, from the SPDX licence list
 OSI_APPROVED = set(
@@ -83,8 +85,13 @@ SHADOW = 0.5  # shadow length for each unit of tower height
 
 
 def ask(login, token, start, end):
-    """Ask GitHub for LOGIN's contributions between two dates, grouped by repository."""
-    variables = {"login": login, "from": f"{start}T00:00:00Z", "to": f"{end}T23:59:59Z"}
+    """Ask GitHub for LOGIN's contributions on the days from start to end, grouped by repository."""
+
+    def midnight(day):
+        return dt.datetime.combine(day, dt.time(), HOME).astimezone(dt.timezone.utc)
+
+    period = {"from": midnight(start), "to": midnight(end + DAY) - dt.timedelta(seconds=1)}
+    variables = {"login": login, **{name: f"{moment:%Y-%m-%dT%H:%M:%SZ}" for name, moment in period.items()}}
     request = urllib.request.Request(
         "https://api.github.com/graphql",
         data=json.dumps({"query": QUERY, "variables": variables}).encode(),
@@ -98,7 +105,7 @@ def ask(login, token, start, end):
 
 
 def contributions(login, token, start, end):
-    """List every contribution to a visible repository as (kind, repository, date, count)."""
+    """List every contribution to a visible repository as (kind, repository, day, count)."""
     found = ask(login, token, start, end)
     groups = [(kind, group) for kind, field in KINDS.items() for group in found[field]]
     if any(len(found[field]) > 99 for field in KINDS.values()) or any(
@@ -108,11 +115,13 @@ def contributions(login, token, start, end):
             sys.exit(f"GitHub cut the list for {start} short, so the total would be wrong")
         middle = start + (end - start) // 2
         return contributions(login, token, start, middle) + contributions(login, token, middle + DAY, end)
-    return [
-        (kind, group["repository"], dt.date.fromisoformat(node["occurredAt"][:10]), node.get("commitCount", 1))
-        for kind, group in groups
-        for node in group["contributions"]["nodes"]
-    ]
+    listed = []
+    for kind, group in groups:
+        for node in group["contributions"]["nodes"]:
+            day = dt.datetime.fromisoformat(node["occurredAt"]).astimezone(HOME).date()
+            if start <= day <= end:
+                listed.append((kind, group["repository"], day, node.get("commitCount", 1)))
+    return listed
 
 
 def verdict(repository):
@@ -132,13 +141,13 @@ def verdict(repository):
 def tally(found):
     """Count open-source contributions per day, and list which public repositories counted and why."""
     days, work = Counter(), {}
-    for kind, repository, date, count in found:
+    for kind, repository, day, count in found:
         if repository["visibility"] != "PUBLIC":
             continue
         counts, why = verdict(repository)
         work.setdefault((not counts, repository["nameWithOwner"], why), Counter())[kind] += count
         if counts:
-            days[date] += count
+            days[day] += count
     rows = [["", "Repository", "Licence or reason", *KINDS], ["---"] * (3 + len(KINDS))]
     for (skipped, name, why), kinds in sorted(work.items(), key=lambda item: (item[0][0], -item[1].total())):
         rows.append(["left out" if skipped else "counted", name, why, *(str(kinds[kind] or "") for kind in KINDS)])
@@ -355,7 +364,7 @@ text{{font:21px Arial,Helvetica,sans-serif;fill:{FAINT}}}
 
 if __name__ == "__main__":
     login, output = sys.argv[1:3]
-    last = dt.datetime.now(dt.timezone.utc).date()
+    last = dt.datetime.now(HOME).date()
     first = last - 364 * DAY
     counts, summary = tally(contributions(login, os.environ["GITHUB_TOKEN"], first, last))
     with open(output, "w", encoding="utf-8") as file:
