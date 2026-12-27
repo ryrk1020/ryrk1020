@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 200" width="600" height="200">
-<style>.t rect{fill:#d98a3a}.t text{visibility:hidden;font:700 26px Arial;fill:#fff;text-anchor:middle}.t:hover rect{fill:#ff0000}.t:hover text{visibility:visible}</style>
-<rect width="600" height="200" fill="#0e1929"/>
-<g class="t"><title>22 Dec: 16</title><rect x="60" y="80" width="120" height="100"/><text x="120" y="60">22 Dec: 16</text></g>
-<g class="t"><title>23 Dec: 34</title><rect x="240" y="40" width="120" height="140"><set attributeName="fill" to="#00ff00" begin="mouseover" end="mouseout"/></rect><text x="300" y="30">23 Dec: 34</text></g>
-<a href="https://github.com/ryrk1020?tab=repositories"><g class="t"><title>24 Dec: 10</title><rect x="420" y="110" width="120" height="70"/><text x="480" y="90">24 Dec: 10</text></g></a>
-<script>document.documentElement.setAttribute('data-script-ran','yes');document.querySelector('rect').setAttribute('fill','#ff00ff')</script>
-</svg>
