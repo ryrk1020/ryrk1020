@@ -4,9 +4,10 @@ on:
   schedule:
     - cron: "37 19 * * *" # every day at 01:07 in India
   workflow_dispatch:
-  push: # rebuild straight away when the model or this file changes, which includes merging it
+  push: # rebuild straight away when the stadium or this file changes, which includes merging it
     paths:
-      - .github/stadium/**
+      - docs/**
+      - .github/scripts/contribution_stadium.py
       - .github/workflows/contribution-stadium.yml
 
 permissions:
@@ -15,21 +16,27 @@ permissions:
 concurrency: contribution-stadium-${{ github.ref }}
 
 jobs:
-  photograph:
+  refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
 
+      # Counts for the interactive page, photographs for the README
       - name: Count open-source contributions and photograph the stadium
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 .github/stadium/contribution_stadium.py "$GITHUB_REPOSITORY_OWNER"
+        run: python3 .github/scripts/contribution_stadium.py "$GITHUB_REPOSITORY_OWNER"
+
+      # The ring that the stadium replaced. Until this is on main, deleting it would conflict with main's own daily refresh
+      - name: Remove the old picture
+        if: github.ref_name == github.event.repository.default_branch
+        run: git rm -q --ignore-unmatch contribution-orbit.svg
 
       # Committed as the bot, so the daily refresh never counts as one of your contributions
       - name: Save it if it changed
         run: |
-          git add README.md contribution-stadium.webp contribution-stadium-phone.webp
+          git add README.md docs/contributions.json docs/pictures
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

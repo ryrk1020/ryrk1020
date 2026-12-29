@@ -2,25 +2,24 @@
 
 ### Open Source
 
-<!-- stadium: rewritten every day by .github/stadium/contribution_stadium.py -->
+<!-- stadium: rewritten every day by .github/scripts/contribution_stadium.py -->
 <a href="https://github.com/search?q=author%3Aryrk1020+is%3Apr&type=pullrequests">
   <picture>
-    <source media="(max-width: 600px)" srcset="./contribution-stadium-phone.webp">
-    <img src="./contribution-stadium.webp" alt="A model stadium showing 93 open-source contributions from 28 Dec 2025 to 27 Dec 2026, with a tower for each active day. The busiest was 23 Dec, with 34.">
+    <source media="(max-width: 600px)" srcset="./docs/pictures/all-years-phone.webp">
+    <img src="./docs/pictures/all-years.webp" alt="A model stadium with 103 open-source contributions since 2022: a tier of stands for each year, and a tower for each active day.">
   </picture>
 </a>
 
 <details>
-<summary>93 open-source contributions, day by day</summary>
+<summary>Go inside 2026: 103 open-source contributions</summary>
+<br>
 
-| Day | Contributions |
-| :-- | --: |
-| Sun 27 Dec 2026 | 1 |
-| Sat 26 Dec 2026 | 12 |
-| Fri 25 Dec 2026 | 20 |
-| Thu 24 Dec 2026 | 10 |
-| Wed 23 Dec 2026 | 34 |
-| Tue 22 Dec 2026 | 16 |
+<picture>
+  <source media="(max-width: 600px)" srcset="./docs/pictures/2026-phone.webp">
+  <img src="./docs/pictures/2026.webp" alt="Inside the stadium of 2026, where each stand is a month. A tower on each active day shows its count, with the date below it. The busiest was 23 Dec, with 34.">
+</picture>
+
+December 103
 
 </details>
 <!-- /stadium -->
