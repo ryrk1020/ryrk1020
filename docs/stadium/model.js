@@ -23,7 +23,7 @@ export const RISEN = 3.6; // how many times steeper the stands are once they hav
 
 export const PALETTE = {
   plinth: '#1f2836', concrete: '#8f979f', dark: '#222a35', steel: '#c9d2da', brass: '#cfe9df',
-  seats: ['#1f3a69', '#2b4d85'], turf: ['#23503c', '#2b5e47'], paint: '#dfe9e4', sign: '#e9ece8', ink: '#14213a',
+  seats: ['#1f3a69', '#2b4d85'], idle: '#3d4754', turf: ['#23503c', '#2b5e47'], paint: '#dfe9e4', sign: '#e9ece8', ink: '#14213a',
   towers: ['#8a4713', '#cc6f16', '#ee9c2f', '#ffd690'], pale: '#ffe6c2', deep: '#3b2006', led: '#ffc46b', unlit: '#5d6470',
 };
 const FONT = 'Arial, Helvetica, sans-serif';
@@ -216,22 +216,22 @@ function materials() {
   };
 }
 
-/** Rows of seats that run through each month. Days that carry a tower or are not here yet have none. */
+/** Rows of seats that run through each month, without the days that carry a tower. Days still to come, or before joining, are grey. */
 function seating(dayAt, { inner, y = 0, deep, rise, steps, light = false }, next = random(11)) {
   const spots = [];
   for (let month = 0; month < 12; month++) for (let s = 0; s < steps; s++) {
     const r = inner + (s + 0.55) * deep / steps, n = floor(ACROSS * r / SEAT);
     for (let i = 0; i < n; i++) {
       const part = (i + 0.5) / n, { day, nearest } = dayAt(month, (s + 0.5) / steps, part);
-      if (nearest.state === 'open' && !day?.count) spots.push([r, START + month * SECTOR + AISLE / 2 + ACROSS * part, y + s * rise / steps, month % 2]);
+      if (!day?.count) spots.push([r, START + month * SECTOR + AISLE / 2 + ACROSS * part, y + s * rise / steps, nearest.state === 'open' ? PALETTE.seats[month % 2] : PALETTE.idle]);
     }
   }
   const pan = box(0.094, 0.016, 0.07, 0, 0.045, 0), back = box(0.094, 0.08, 0.014, 0, 0.085, 0.036).applyMatrix4(new THREE.Matrix4().makeRotationX(0.12));
   const mesh = new THREE.InstancedMesh(merge(light ? [pan, back] : [pan, back, box(0.02, 0.045, 0.05, 0, 0.022, 0)]), materials().seat, spots.length);
   const place = new THREE.Object3D(), colour = new THREE.Color();
-  spots.forEach(([r, a, height, month], i) => {
+  spots.forEach(([r, a, height, shade], i) => {
     place.position.copy(at(r, a, height)); place.rotation.set(0, PI / 2 - a, 0); place.updateMatrix(); mesh.setMatrixAt(i, place.matrix);
-    mesh.setColorAt(i, colour.set(PALETTE.seats[month]).offsetHSL((next() - 0.5) * 0.012, (next() - 0.5) * 0.08, (next() - 0.5) * 0.045));
+    mesh.setColorAt(i, colour.set(shade).offsetHSL((next() - 0.5) * 0.012, (next() - 0.5) * 0.08, (next() - 0.5) * 0.045));
   });
   mesh.userData.heights = spots.map(s => s[2]);
   mesh.frustumCulled = false;
@@ -568,7 +568,7 @@ export function buildYear(history, year, { signs: signScale = 1, board: boardSca
       const { array } = seats.instanceMatrix, { heights } = seats.userData;
       for (let i = 0; i < heights.length; i++) array[i * 16 + 13] = BASE + heights[i] * k;
       seats.instanceMatrix.needsUpdate = true;
-      for (const s of signs) s.position.y = risen * (BASE + high + 0.9 - s.userData.tall);
+      for (const s of signs) s.position.y = risen * (BASE + high + 0.34 + 0.56 * signScale - s.userData.tall); // clear of the rim
       score.scale.setScalar(mix(boardScale, 1, risen)); score.userData.y = BASE + high + mix(1.3 + 0.95 * boardScale, 1.3, risen);
       for (const mast of masts) { mast.position.y = mix(-9, 0, risen); mast.visible = risen > 0.02; }
       model.updateMatrixWorld(true);

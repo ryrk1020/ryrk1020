@@ -81,14 +81,15 @@ export function explore(history, { canvas, list, tip, above, hint, title, onYear
   let year, stadium, home, risen = 0, bound = null, pose = null; // bound: the year a flight is heading for
 
   // --- the picture: quick frames while anything moves, then exposures that settle into a photograph
-  let ratio = min(devicePixelRatio || 1, 2), moved = -1e9, queued = false, last = 0, slow = 0, flight = null;
+  let ratio = min(devicePixelRatio || 1, 2), moved = -1e9, fresh = false, queued = false, last = 0, slow = 0, flight = null;
   const wake = () => { if (!queued) { queued = true; requestAnimationFrame(tick); } };
-  const stir = () => { moved = performance.now(); wake(); };
+  const stir = () => { moved = performance.now(); fresh = false; wake(); }; // something changed, so the exposures start again
   const settled = () => min(1, studio.count / 14);
   function tick(now) {
     queued = false;
     if (flight) fly(now); else { steer(); controls.update(); }
-    if (now - moved < 160) {
+    if (!fresh || now - moved < 160) {
+      fresh = true;
       if (now - last < 400 && (slow = slow * 0.85 + (now - last) * 0.15) > 48 && ratio > 0.75) { ratio = max(0.75, ratio * 0.75); slow = 0; resize(); }
       faceViewer(stadium, camera); studio.reset(); studio.glance(); studio.mark(lit()); studio.develop(0); place(); wake();
     } else if (studio.count < EXPOSURES) { studio.expose(); studio.develop(settled()); wake(); }
