@@ -2,6 +2,8 @@
 
 ### Open Source
 
+Explore the [interactive stadium on GitHub Pages](https://ryrk1020.github.io/ryrk1020/).
+
 <!-- stadium: rewritten every day by .github/scripts/contribution_stadium.py -->
 <a href="https://ryrk1020.github.io/ryrk1020/">
   <picture>
