@@ -8,14 +8,14 @@ Explore the [interactive stadium on GitHub Pages](https://ryrk1020.github.io/ryr
 <a href="https://ryrk1020.github.io/ryrk1020/">
   <picture>
     <source media="(max-width: 600px)" srcset="./docs/pictures/all-years-phone.webp">
-    <img src="./docs/pictures/all-years.webp" alt="A model stadium with 103 open-source contributions since 2022: a tier of stands for each year, and a tower for each active day.">
+    <img src="./docs/pictures/all-years.webp" alt="A model stadium with 105 open-source contributions since 2022: a tier of stands for each year, and a tower for each active day.">
   </picture>
 </a>
 
 Walk around it: [All years](https://ryrk1020.github.io/ryrk1020/#all) · [2026](https://ryrk1020.github.io/ryrk1020/#2026)
 
 <details>
-<summary>Go inside 2026: 103 open-source contributions</summary>
+<summary>Go inside 2026: 105 open-source contributions</summary>
 <br>
 
 <a href="https://ryrk1020.github.io/ryrk1020/#2026">
@@ -25,7 +25,7 @@ Walk around it: [All years](https://ryrk1020.github.io/ryrk1020/#all) · [2026](
   </picture>
 </a>
 
-December 103
+December 105
 
 </details>
 <!-- /stadium -->
